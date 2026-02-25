@@ -41,3 +41,14 @@ do
 done
 
 ((NUMBER_OF_GUESSES++))
+
+echo "You guessed it in $NUMBER_OF_GUESSES tries. The secret number was $SECRET_NUMBER. Nice job!"
+
+$PSQL "UPDATE users SET games_played = games_played + 1 WHERE username='$USERNAME';"
+
+CURRENT_BEST=$($PSQL "SELECT best_game FROM users WHERE username='$USERNAME';")
+
+if [[ -z $CURRENT_BEST || $NUMBER_OF_GUESSES -lt $CURRENT_BEST ]]
+then
+  $PSQL "UPDATE users SET best_game=$NUMBER_OF_GUESSES WHERE username='$USERNAME';"
+fi
